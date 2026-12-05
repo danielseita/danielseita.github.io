@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSCI 545 Spring 2027</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Asap:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Apply saved theme before first paint to prevent flash -->
+    <script>
+        (function () {
+            var saved = localStorage.getItem('csci545-theme');
+            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme',
+                saved ? saved : (prefersDark ? 'dark' : 'light'));
+        })();
+    </script>
+
+    <style>
+        /* ============================================================
+           Color tokens — all colors reference these variables
+           ============================================================ */
+        :root {
+            --bg:               #f7f5f3;
+            --card-bg:          #ffffff;
+            --text:             #2a2024;
+            --text-muted:       #6a5c60;
+            --header-bg:        #6e1a26;
+            --header-text:      #ffffff;
+            --header-sub:       #e8c27a;
+            --accent:           #9b2335;
+            --link:             #9b2335;
+            --table-head-bg:    #6e1a26;
+            --table-head-txt:   #ffffff;
+            --row-hover:        #fbf1f2;
+            --row-noclass-bg:   #f9f8f7;
+            --row-noclass-txt:  #aaaaaa;
+            --row-event-bg:     #fdf4e3;
+            --border:           #ece6e4;
+            --shadow:           rgba(0, 0, 0, 0.08);
+        }
+
+        [data-theme="dark"] {
+            --bg:               #1a1416;
+            --card-bg:          #241c1f;
+            --text:             #ead9dc;
+            --text-muted:       #a8949a;
+            --header-bg:        #3a0f16;
+            --header-text:      #ead9dc;
+            --header-sub:       #c9a25a;
+            --accent:           #e57d8c;
+            --link:             #e57d8c;
+            --table-head-bg:    #3a0f16;
+            --table-head-txt:   #ead9dc;
+            --row-hover:        #33232a;
+            --row-noclass-bg:   #1e1719;
+            --row-noclass-txt:  #7a6a6e;
+            --row-event-bg:     #2c2312;
+            --border:           #3a2c30;
+            --shadow:           rgba(0, 0, 0, 0.35);
+        }
+
+        /* ============================================================
+           Base
+           ============================================================ */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Asap', sans-serif;
+            font-size: 16px;
+            line-height: 1.65;
+            color: var(--text);
+            background: var(--bg);
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        a {
+            color: var(--link);
+            text-decoration: none;
+        }
+        a:hover { text-decoration: underline; }
+        i { font-style: italic; }
+        b { font-weight: 700; }
+
+        /* ============================================================
+           Page header
+           ============================================================ */
+        .page-header {
+            background: var(--header-bg);
+            color: var(--header-text);
+            padding: 2.2rem 1.5rem 1.8rem;
+            text-align: center;
+            position: relative;
+            transition: background 0.2s ease;
+        }
+
+        .page-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            color: var(--header-text);
+        }
+
+        .page-header .subtitle {
+            font-size: 1.05rem;
+            color: var(--header-sub);
+            margin-top: 0.35rem;
+        }
+
+        .page-header .back-link {
+            display: inline-block;
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+            color: var(--header-sub);
+        }
+        .page-header .back-link:hover {
+            color: var(--header-text);
+            text-decoration: none;
+        }
+
+        /* Day / Night toggle */
+        .theme-toggle {
+            position: absolute;
+            top: 1.1rem;
+            right: 1.2rem;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: var(--header-text);
+            font-size: 0.8rem;
+            padding: 0.3rem 0.7rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.24);
+        }
+
+        /* ============================================================
+           Content wrapper
+           ============================================================ */
+        .container {
+            max-width: 1020px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        /* ============================================================
+           Info cards
+           ============================================================ */
+        .card {
+            background: var(--card-bg);
+            border-radius: 6px;
+            padding: 1.35rem 1.6rem;
+            margin-bottom: 1.1rem;
+            box-shadow: 0 1px 3px var(--shadow);
+            transition: background 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card h3 {
+            font-size: 0.77rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: var(--accent);
+            border-left: 3px solid var(--accent);
+            padding-left: 0.55rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .card p {
+            margin-bottom: 0.45rem;
+            color: var(--text);
+        }
+        .card p:last-child { margin-bottom: 0; }
+
+        .card ul {
+            list-style: disc;
+            margin-left: 1.4rem;
+            margin-top: 0.25rem;
+            color: var(--text);
+        }
+        .card ul li { margin-bottom: 0.35rem; }
+        .card ul li:last-child { margin-bottom: 0; }
+
+        .card ul.sub-list {
+            list-style: circle;
+            margin-top: 0.15rem;
+            margin-bottom: 0;
+        }
+
+        .spacer { margin-top: 0.6rem; }
+
+        /* Grading breakdown table */
+        .grade-table {
+            border-collapse: collapse;
+            margin-top: 0.55rem;
+            font-size: 0.93rem;
+        }
+        .grade-table td {
+            padding: 0.2rem 1.5rem 0.2rem 0;
+            color: var(--text);
+            vertical-align: top;
+        }
+        .grade-table td:last-child {
+            font-weight: 600;
+            padding-right: 0;
+            text-align: right;
+        }
+        .grade-table tr.total-row td {
+            border-top: 1px solid var(--border);
+            padding-top: 0.3rem;
+            font-weight: 700;
+        }
+
+        /* ============================================================
+           Syllabus section header + notes
+           ============================================================ */
+        .syllabus-header {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+            margin-top: 0.4rem;
+        }
+
+        .syllabus-notes {
+            font-size: 0.91rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+        .syllabus-notes ul {
+            list-style: disc;
+            margin-left: 1.4rem;
+        }
+        .syllabus-notes ul li { margin-bottom: 0.25rem; }
+
+        /* ============================================================
+           Syllabus table
+           ============================================================ */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px var(--shadow);
+        }
+
+        .syllabus-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            background: var(--card-bg);
+            transition: background 0.2s ease;
+        }
+
+        .syllabus-table thead tr {
+            background: var(--table-head-bg);
+        }
+
+        .syllabus-table th {
+            padding: 0.65rem 0.75rem;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.82rem;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            color: var(--table-head-txt);
+        }
+
+        .syllabus-table td {
+            padding: 0.65rem 0.75rem;
+            text-align: center;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .syllabus-table tbody tr:last-child td { border-bottom: none; }
+        .syllabus-table tbody tr:hover td { background: var(--row-hover); }
+
+        .syllabus-table td a { color: var(--link); }
+        .syllabus-table td a:hover { text-decoration: underline; }
+
+        .date-cell {
+            white-space: nowrap;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        .no-class-row td {
+            color: var(--row-noclass-txt) !important;
+            font-style: italic;
+            background: var(--row-noclass-bg) !important;
+        }
+        .no-class-row:hover td { background: var(--row-noclass-bg) !important; }
+
+        .event-row td {
+            background: var(--row-event-bg) !important;
+        }
+        .event-row:hover td { background: var(--row-event-bg) !important; }
+
+        /* ============================================================
+           Lecturer badges (co-taught course)
+           ============================================================ */
+        :root {
+            --badge-daniel-bg:  #e2eefa;
+            --badge-daniel-txt: #164f80;
+            --badge-erdem-bg:   #e4f4ea;
+            --badge-erdem-txt:  #1d6b3d;
+            --badge-guest-bg:   #f8e9d2;
+            --badge-guest-txt:  #8a5310;
+        }
+        [data-theme="dark"] {
+            --badge-daniel-bg:  #1b3550;
+            --badge-daniel-txt: #9fcbef;
+            --badge-erdem-bg:   #1c3a2a;
+            --badge-erdem-txt:  #9ad9b1;
+            --badge-guest-bg:   #3d2c12;
+            --badge-guest-txt:  #f0c27e;
+        }
+
+        .lecturer {
+            display: inline-block;
+            padding: 0.1rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .lec-daniel { background: var(--badge-daniel-bg); color: var(--badge-daniel-txt); }
+        .lec-erdem  { background: var(--badge-erdem-bg);  color: var(--badge-erdem-txt); }
+        .lec-guest  { background: var(--badge-guest-bg);  color: var(--badge-guest-txt); }
+        .no-class-row .lecturer { display: none; }
+    </style>
+</head>
+<body>
+
+    <header class="page-header">
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle day/night mode">&#9790; Night</button>
+        <h1>CSCI 545: Introduction to Robotics</h1>
+        <div class="subtitle">Spring 2027 &mdash; University of Southern California</div>
+        <a href="https://danielseita.github.io" class="back-link">&larr; danielseita.github.io</a>
+    </header>
+
+    <div class="container">
+
+        <div class="card">
+            <h3>Course Staff</h3>
+            <p>This course is co-taught by two instructors:</p>
+            <ul>
+                <li><span class="lecturer lec-daniel">Daniel</span> Professor <a href="https://danielseita.github.io">Daniel Seita</a> (Office: GCS 305A)</li>
+                <li><span class="lecturer lec-erdem">Erdem</span> Professor <a href="https://ebiyik.github.io">Erdem Bıyık</a> (Office: GCS 305B)</li>
+            </ul>
+            <p class="spacer">Teaching Assistants: TBD.</p>
+            <p>We will use Brightspace to communicate with students.</p>
+            <p>For logistical questions about the course, please email Daniel. If it is important, you may email both Daniel and Erdem.</p>
+        </div>
+
+        <div class="card">
+            <h3>Lectures</h3>
+            <p>Wednesdays: 4:00 pm to 7:20 pm. Location: THH 301.</p>
+            <p>We will have an extended <b>20-25 minute break</b> approximately halfway through each session to give everyone time to rest, use the restroom, grab a snack, etc.</p>
+            <p>Lectures will <b>not</b> be recorded. We will post lecture slides on this website (see the "Slides" column below). The syllabus below indicates which instructor is lecturing each week.</p>
+        </div>
+
+        <div class="card">
+            <h3>Labs</h3>
+            <p>Fridays: 10:00 am to 11:50 am and 12:00 pm to 1:50 pm (two sections). Location: TBD.</p>
+            <p>Labs are entirely led by the course TAs. Please direct all lab-related questions (logistics, attendance, debugging, grading, etc.) to the TAs. The instructors are not involved in running the labs, so the TAs are the best people to ask.</p>
+        </div>
+
+        <div class="card">
+            <h3>Office Hours</h3>
+            <p>TBD. We will post office hours for the instructors and TAs before the semester begins.</p>
+            <p>Note: GCS requires card access. If you plan to attend office hours in GCS and do not have card access, the GCS front desk can help you get up. You may also email Daniel beforehand.</p>
+        </div>
+
+        <div class="card">
+            <h3>Course Description</h3>
+            <p>This class will introduce students to the fundamental questions in robotics: what are good models of the world and how to integrate them reliably into the planning of deployed robotic systems physically interacting with the environment. All these problems arise from the uncertainty due to sensor noise, modeling limitations, approximations in algorithmic computations and inherent unpredictability of action outcomes. The course will explore probabilistic techniques that allow robots to act reliably and exhibit a variety of different behaviors in spite of different sources of uncertainty.</p>
+            <p class="spacer">We will first cover algorithms for state estimation in both known and unknown environments. We will then explore functional aspects of a robot's interaction with the world, such as the geometry of configuration spaces and manipulation planning in these spaces. We will wrap up the course by exploring the interplay of inference and planning and its applications in robot autonomy, especially for manipulation and mobility, including decision-making, reinforcement learning, and imitation learning.</p>
+        </div>
+
+        <div class="card">
+            <h3>Learning Objectives</h3>
+            <p>In this course, you will be introduced to probabilistic techniques that allow state estimation, manipulation and planning in robotics. By the end of this course you should be able to:</p>
+            <ul>
+                <li>Demonstrate proficiency in the tools that support state estimation, manipulation and planning with sensor and modeling noise.</li>
+                <li>Implement these techniques and test them with real-world datasets.</li>
+                <li>Integrate your algorithms with state-of-the-art simulation environments.</li>
+                <li>Explain the computational and practical challenges of applying these techniques in real-world interaction settings and compare them in terms of robustness, scalability and performance.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>Prerequisites</h3>
+            <p>Students should have a solid background in probability, linear algebra, and calculus. Students should also be comfortable programming in Python and working in a Linux/Ubuntu shell environment.</p>
+        </div>
+
+        <div class="card">
+            <h3>Reading Material</h3>
+            <p>Much of the lecture material is based on readings from:</p>
+            <ul>
+                <li><i>Probabilistic Robotics</i>, by Sebastian Thrun, Wolfram Burgard, and Dieter Fox. (TBF)</li>
+                <li><i>Modern Robotics</i>, by Kevin Lynch and Frank Park. <a href="https://hades.mech.northwestern.edu/index.php/Modern_Robotics">Link</a> (use the 2019 version). (LP)</li>
+                <li><i>Robot Manipulation: Perception, Planning, and Control</i>, by Russ Tedrake. <a href="https://manipulation.csail.mit.edu/index.html">Link</a>. (RT)</li>
+                <li><i>Robotics: Modelling, Planning, and Control</i>, by Bruno Siciliano, Lorenzo Sciavicco, Luigi Villani, and Giuseppe Oriolo. (SS)</li>
+                <li><i>Principles of Robot Motion</i>, by Howie Choset, Kevin M. Lynch, Seth Hutchinson, George Kantor, Wolfram Burgard, Lydia E. Kavraki, and Sebastian Thrun. (CL)</li>
+                <li><i>Planning Algorithms</i>, by Steven LaValle. <a href="https://lavalle.pl/planning/">Link</a>. (LA)</li>
+            </ul>
+            <p class="spacer">We will also use materials from these relevant courses:</p>
+            <ul>
+                <li><i>Introduction to Artificial Intelligence</i> from Berkeley. <a href="https://inst.eecs.berkeley.edu/~cs188/fa23/">Link</a> (Fall 2023, with slides and videos). (CS 188)</li>
+                <li><i>Advanced Robotics</i> from Berkeley (Pieter Abbeel). <a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Link</a> (Fall 2019, with slides and videos). (CS 287)</li>
+                <li><i>Introduction to Robotics</i> from USC (Stefan Schaal). <a href="https://www-clmc.net/pmwiki.php/Teaching/IntroductionToRobotics">Link</a> (Fall 2019) with <a href="https://www.youtube.com/playlist?list=PL2zHfS7EZrEZvDanoVUuhrh45kfR3AOPt">videos</a>.</li>
+                <li><i>Introduction to Robotics</i> from USC (Stefanos Nikolaidis), offered in <a href="https://www.stefanosnikolaidis.net/robotics.html">Fall 2019</a>, <a href="https://www.stefanosnikolaidis.net/robotics2020.html">Fall 2020</a>, <a href="https://www.stefanosnikolaidis.net/robotics2021.html">Fall 2021</a>, <a href="https://www.stefanosnikolaidis.net/robotics2023.html">Fall 2023</a>, and <a href="https://www.stefanosnikolaidis.net/robotics2024.html">Fall 2024</a>.</li>
+                <li>Previous offerings of this course by Daniel Seita: <a href="https://danielseita.github.io/cs545-sp2024.html">Spring 2024</a> and <a href="https://danielseita.github.io/cs545-fa2025.html">Fall 2025</a> (both with recorded lectures).</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>Grading</h3>
+            <p><i>Tentative: the breakdown below may change before the semester starts.</i></p>
+            <table class="grade-table">
+                <tr><td>Homework Assignments (4 &times; 3%)</td><td>12%</td></tr>
+                <tr><td>Lab Assignments (4 &times; 8%)</td><td>32%</td></tr>
+                <tr><td>Midterm Exam</td><td>28%</td></tr>
+                <tr><td>Final Exam</td><td>28%</td></tr>
+                <tr class="total-row"><td>Total</td><td>100%</td></tr>
+            </table>
+            <p class="spacer"><b>There are NO late days in this course.</b> Please plan ahead and submit all assignments by their deadlines.</p>
+            <p class="spacer">We may use Gradescope for submitting assignments and sharing grades. We reserve the right to make tweaks to the grading as needed. When submitting assignments, please follow the instructions carefully to make sure that the formatting is correct (e.g., if we ask for one page per answer, please do that).</p>
+            <p class="spacer">To encourage in-class attendance and productive discussions on Brightspace, we may offer a small amount of extra credit to students with excellent course participation or who have written exceptionally helpful Brightspace posts. In practice, this may help students who are just below the cutoff for a particular grade. We do not offer alternative times to take the midterm or final exam.</p>
+        </div>
+
+        <div class="card">
+            <h3>Acknowledgments</h3>
+            <p>This course is mostly based on materials from Stefanos Nikolaidis' class at USC. We will cite other acknowledgments throughout the slides.</p>
+        </div>
+
+        <!--
+            To add a slide link per row, use:
+            <td><a href="">Slides</a></td>
+            Lecturer badges: <span class="lecturer lec-daniel">Daniel</span>,
+            <span class="lecturer lec-erdem">Erdem</span>, <span class="lecturer lec-guest">Guest</span>
+        -->
+
+        <p class="syllabus-header">Syllabus (Subject to Change)</p>
+        <div class="syllabus-notes">
+            <ul>
+                <li>The "Lecturer" column shows who teaches each session: <span class="lecturer lec-daniel">Daniel</span> = Daniel Seita, <span class="lecturer lec-erdem">Erdem</span> = Erdem Bıyık, <span class="lecturer lec-guest">Guest</span> = guest lecturer.</li>
+                <li>The course content is similar to the <a href="https://danielseita.github.io/cs545-fa2025.html">Fall 2025</a> and <a href="https://danielseita.github.io/cs545-sp2024.html">Spring 2024</a> versions, both of which have lecture recordings if you want to peek ahead.</li>
+                <li>See Brightspace for links to the homework assignments and labs. Unless stated otherwise, all deadlines are at 11:59 PM (Pacific Time).</li>
+                <li>Reading abbreviations: TBF = <i>Probabilistic Robotics</i>; LP = <i>Modern Robotics</i>; RT = <i>Robot Manipulation</i>; SS = Siciliano et al.; CL = Choset et al.; LA = LaValle.</li>
+            </ul>
+        </div>
+
+        <div class="table-wrap">
+            <table class="syllabus-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Week</th>
+                        <th>Lecturer</th>
+                        <th>Topic</th>
+                        <th>Assignment (Released)</th>
+                        <th>Readings / References</th>
+                        <th>Slides</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="date-cell">Wed<br>Jan 13</td>
+                        <td>01</td>
+                        <td><span class="lecturer lec-daniel">Daniel</span></td>
+                        <td>Introduction;<br>Linear Algebra Review</td>
+                        <td>HW 1 (Math Fundamentals)</td>
+                        <td>SS Appendix A;<br><a href="https://cs229.stanford.edu/section/cs229-linalg.pdf">Linear Algebra Review</a></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="date-cell">Wed<br>Jan 20</td>
+                        <td>02</td>
+                        <td><span class="lecturer lec-daniel">Daniel</span></td>
+                        <td>Python/ROS Tutorial;<br>Probability Review;<br>Bayes Nets I</td>
+                        <td>Lab 1 (Introduction to ROS)</td>
+                        <td>TBF 2.1&ndash;2.2; <a href="https://cs229.stanford.edu/section/gaussians.pdf">Gaussians Review</a>;<br><a href="https://www.youtube.com/watch?v=T4l6ltMMcec">CS188 BN Part 1</a></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="date-cell">Wed<br>Jan 27</td>
+                        <td>03</td>
+                        <td><span class="lecturer lec-daniel">Daniel</span></td>
+                        <td>Bayes Nets II;<br>Bayesian Filters</td>
+                        <td>HW 2 (Kalman Filters)</td>
+                        <td><a href="https://www.youtube.com/watch?v=FUnOdyZZAaE">CS188 BN Part 2</a>;<br>TBF 2.3&ndash;2.4; <a href="https://www.youtube.com/watch?v=xamzdNUN1o0">CS287 #11</a></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="date-cell">Wed<br>Feb 03</td>
+                        <td>04</td>
+                        <td><span class="lecturer lec-daniel">Daniel</span></td>
+                        <td>Kalman Filters;<br>Particle Filters</td>
+                        <td></td>
+                        <td>TBF 3.1&ndash;3.3, 4.3; <a href="https://www.youtube.com/watch?v=eCjffhEeQyw">CS287 #12</a>;<br><a href="https://www.youtube.com/watch?v=pNam9hbwg4g">CS188 PF</a>; <a href="https://www.youtube.com/watch?v=8k--yWn8_ds">CS287 #14</a></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="date-cell">Wed<br>Feb 10</td>
+                        <td>05</td>
+                        <td><span class="lecturer lec-daniel">Daniel</span></td>
+                        <td>Motion and Sensor Models;<br>Localization and Mapping</td>
+                        <td>Lab 2 (Monte Carlo Localization)</td>
+                        <td>TBF 5.1&ndash;5.3.3, 6.1&ndash;6.3.1,<br>7.1&ndash;7.4.3, 10.1&ndash;10.2</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="date-cell">Wed<br>Feb 17</td>
+                        <td>06</td>
+                        <td><span class="lecturer lec-daniel">Daniel</span></td>
+                        <td>Mathematical Programming;<br>Configuration Spaces</td>
+                        <td></td>
+                        <td><a href="https://youtu.be/hQ4UNu1P2kw?feature=shared">Lagrangian Video</a>;<br>LP 2.1&ndash;2.6; CL 3.1&ndash;3.2, 3.7</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="date-cell">Wed<br>Feb 24</td>
+                        <td>07</td>
+                        <td><span class="lecturer lec-daniel">Daniel</span></td>
+                        <td>Kinematic Transformations;<br>Forward and Inverse Kinematics</td>
+                        <td>HW 3 (Inverse Kinematics)</td>
+                        <td>LP 3.1&ndash;3.2.1, 3.3.1, 5 (before 5.1), 6.1&ndash;6.2;<br>CL 3.5, 3.8; <a href="https://www.youtube.com/watch?v=nin2TbMuhR0">MR Video, Ch 6</a></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="date-cell">Wed<br>Mar 03</td>
+                        <td>08</td>
+                        <td><span class="lecturer lec-erdem">Erdem</span></td>
+                        <td>Motion Planning I;<br>Motion Planning II</td>
+                        <td>Lab 3 (RRT for a Manipulator)</td>
+                        <td>CL 7.1&ndash;7.2; LA 5.4&ndash;5.6, 6.2.2, 7.1, 7.3;<br><a href="https://www.youtube.com/watch?v=bp2LoNkLX9I">MIT 6.843 #16</a>; <a href="https://www.youtube.com/watch?v=ZDuoQRutcfk">CS287 #10</a></td>
+                        <td></td>
+                    </tr>
+                    <tr class="event-row">
+                        <td class="date-cell">Wed<br>Mar 10</td>
+                        <td>09</td>
+                        <td><span class="lecturer lec-daniel">Daniel</span></td>
+                        <td><b>Midterm Exam</b><br>(in class, tentative)</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr class="no-class-row">
+                        <td class="date-cell">Wed<br>Mar 17</td>
+                        <td>10</td>
+                        <td></td>
+                        <td>No Class (Spring Recess)</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="date-cell">Wed<br>Mar 24</td>
+                        <td>11</td>
+                        <td><span class="lecturer lec-erdem">Erdem</span></td>
+                        <td>Markov Decision Processes;<br>Acting Under Uncertainty</td>
+                        <td></td>
+                        <td>CS188 <a href="https://www.youtube.com/watch?v=4LW3H_Jinr4">MDPs I</a>, <a href="https://www.youtube.com/watch?v=ZToWj64rxvQ">MDPs II</a>;<br><a href="https://www.youtube.com/watch?v=H_9YQBN45fo">CS287 #02</a>; <a href="https://www.youtube.com/watch?v=19sr7yKV56I">CS188 VPI</a></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="date-cell">Wed<br>Mar 31</td>
+                        <td>12</td>
+                        <td><span class="lecturer lec-erdem">Erdem</span></td>
+                        <td>Task Space Regions;<br>Reinforcement Learning</td>
+                        <td>Lab 4 (Task Space Regions)</td>
+                        <td><a href="https://www.ri.cmu.edu/pub_files/2011/10/dmitry_ijrr10-1.pdf">TSR Paper</a>;<br><a href="https://www.youtube.com/watch?v=TiXS7vROBEg">CS188 RL</a></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="date-cell">Wed<br>Apr 07</td>
+                        <td>13</td>
+                        <td><span class="lecturer lec-erdem">Erdem</span></td>
+                        <td>Imitation Learning;<br>Robot Dynamics</td>
+                        <td>HW 4 (Imitation Learning)</td>
+                        <td><a href="https://youtu.be/HUzyjOsd2PA?feature=shared">Berkeley Deep IL</a>;<br><a href="https://underactuated.csail.mit.edu/multibody.html">Underactuated App. B</a>; <a href="https://www.youtube.com/watch?v=HRp6DH5M7Co">CS287 #21</a></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="date-cell">Wed<br>Apr 14</td>
+                        <td>14</td>
+                        <td><span class="lecturer lec-guest">Guest</span></td>
+                        <td>Guest Lecture (speaker and topic TBD)</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="date-cell">Wed<br>Apr 21</td>
+                        <td>15</td>
+                        <td><span class="lecturer lec-erdem">Erdem</span></td>
+                        <td>Simulation and Sim-to-Real</td>
+                        <td></td>
+                        <td>LP 8.1.1; <a href="https://www.youtube.com/watch?v=ac_W9IgKX2c">CS287 #22</a></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="date-cell">Wed<br>Apr 28</td>
+                        <td>16</td>
+                        <td><span class="lecturer lec-erdem">Erdem</span></td>
+                        <td>Rotations and 3D Representations;<br>Course Wrap-Up and Final Exam Review</td>
+                        <td></td>
+                        <td>LP App. B; <a href="https://www.youtube.com/watch?v=1a3KhOq1938">MIT 6.4210 #06</a></td>
+                        <td></td>
+                    </tr>
+                    <tr class="event-row">
+                        <td class="date-cell">Wed<br>May 05</td>
+                        <td></td>
+                        <td><span class="lecturer lec-daniel">Daniel</span></td>
+                        <td><b>Final Exam</b><br>(4:30 pm to 6:30 pm, room TBD)</td>
+                        <td></td>
+                        <td>See <a href="https://arr.usc.edu/final-exam-schedule/">USC final exam schedule</a></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        var btn = document.getElementById('theme-toggle');
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            btn.innerHTML = theme === 'dark' ? '&#9728; Day' : '&#9790; Night';
+            localStorage.setItem('csci545-theme', theme);
+        }
+
+        // Set initial button label to match the theme applied by the head script
+        var initial = document.documentElement.getAttribute('data-theme') || 'light';
+        btn.innerHTML = initial === 'dark' ? '&#9728; Day' : '&#9790; Night';
+
+        btn.addEventListener('click', function () {
+            var current = document.documentElement.getAttribute('data-theme');
+            applyTheme(current === 'dark' ? 'light' : 'dark');
+        });
+    </script>
+
+</body>
+</html>
